@@ -6,59 +6,39 @@ const circle = document.getElementById("circle")
 const shadow = document.getElementById("shadow")
 const timer = document.getElementById("timer")
 const startgame = document.getElementById("startgame")
+const container = document.querySelector(".container")
 
-let time = 30
-let miss = 0
-let dragging = false
-let countdown = null
+let time = 30, miss = 0, dragging = false, countdown = null
 
-function newShadow() {
+startgame.onclick = () => {
+  startgame.style.display = "none"
+
   shadow.style.left = Math.random() * 400 + "px"
   shadow.style.top = Math.random() * 750 + "px"
-  miss = 0
-}
 
-function enableDrag() {
-  circle.addEventListener('touchstart', e => {
-    dragging = true
-    e.preventDefault()
-  }, {passive: false})
-
-  circle.addEventListener('touchmove', e => {
+  circle.ontouchstart = () => dragging = true
+  circle.ontouchmove = e => {
     if (!dragging) return
-    const touch = e.touches[0]
-    circle.style.left = touch.pageX - 25 + "px"
-    circle.style.top = touch.pageY - 25 + "px"
+    const t = e.touches[0]
+    const rect = container.getBoundingClientRect()
+    circle.style.left = t.clientX - rect.left - 25 + "px"
+    circle.style.top = t.clientY - rect.top - 25 + "px"
 
-    let dx = Math.abs(circle.offsetLeft - target.offsetLeft)
-    let dy = Math.abs(circle.offsetTop - target.offsetTop)
-
-    if (dx < 40 && dy < 40) newTarget()
-    else miss++
-
+    let dx = Math.abs(circle.offsetLeft - shadow.offsetLeft)
+    let dy = Math.abs(circle.offsetTop - shadow.offsetTop)
+    if (dx < 40 && dy < 40) {
+      shadow.style.left = Math.random() * 400 + "px"
+      shadow.style.top = Math.random() * 750 + "px"
+      miss = 0
+    } else miss++
     if (miss > 80) location.href = "gameover.html"
     e.preventDefault()
-  }, {passive: false})
-
-  circle.addEventListener('touchend', e => {
-    dragging = false
-    e.preventDefault()
-  }, {passive: false})
-}
-
-function startGame() {
-  startgame.style.display = "none"
-  newTarget() 
-  enableDrag()                      
+  }
+  circle.ontouchend = () => dragging = false
 
   countdown = setInterval(() => {
     time--
     timer.innerText = time
-    if (time <= 0) {
-      clearInterval(countdown)
-      location.href = "win.html"
-    }
+    if (time <= 0) location.href = "win.html"
   }, 1000)
 }
-
-startgame.addEventListener('click', startGame)
